@@ -21,7 +21,7 @@ export function SixPackBuilderSection({
   onAddSixPack,
   onSlotSound,
 }: SixPackBuilderSectionProps) {
-  const [slots, setSlots] = useState<FlavorId[]>(['yuzu-coast', 'blood-orange']);
+  const [slots, setSlots] = useState<FlavorId[]>(['espresso-wave', 'ruby-berry']);
   const [justAdded, setJustAdded] = useState(false);
 
   const productMap = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
@@ -63,24 +63,24 @@ export function SixPackBuilderSection({
 
   const handlePresetAllIn = () => {
     setSlots([
-      'yuzu-coast',
-      'blood-orange',
-      'glacier-mint',
-      'midnight-fig',
-      'yuzu-coast',
-      'blood-orange',
+      'espresso-wave',
+      'zen-matcha',
+      'ruby-berry',
+      'velvet-ube',
+      'espresso-wave',
+      'ruby-berry',
     ]);
     onSlotSound(1.15);
   };
 
   const handlePresetNight = () => {
     setSlots([
-      'midnight-fig',
-      'midnight-fig',
-      'blood-orange',
-      'blood-orange',
-      'glacier-mint',
-      'glacier-mint',
+      'velvet-ube',
+      'velvet-ube',
+      'ruby-berry',
+      'ruby-berry',
+      'zen-matcha',
+      'zen-matcha',
     ]);
     onSlotSound(1.05);
   };

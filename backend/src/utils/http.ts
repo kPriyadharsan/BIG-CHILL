@@ -11,11 +11,36 @@ export function getRequestId(req: VercelRequest): string {
   return `bc_${crypto.randomBytes(6).toString('hex')}`;
 }
 
+function isOriginAllowed(origin: string, allowedOrigins: string[], hostHeader?: string): boolean {
+  if (allowedOrigins.includes('*') || allowedOrigins.includes(origin)) {
+    return true;
+  }
+
+  // Always allow same-origin requests seamlessly
+  if (hostHeader) {
+    try {
+      if (new URL(origin).host === hostHeader) {
+        return true;
+      }
+    } catch {
+      return false;
+    }
+  }
+
+  // Support safe wildcard patterns such as https://*.vercel.app
+  return allowedOrigins.some((pattern) => {
+    if (!pattern.includes('*')) return false;
+    const escaped = pattern.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[a-zA-Z0-9-]+');
+    return new RegExp(`^${escaped}$`).test(origin);
+  });
+}
+
 export function applyCors(req: VercelRequest, res: VercelResponse, methods: string[]): boolean {
   const config = getConfig();
   const origin = typeof req.headers.origin === 'string' ? req.headers.origin : undefined;
+  const host = typeof req.headers.host === 'string' ? req.headers.host : undefined;
 
-  if (origin && (config.allowedOrigins.includes('*') || config.allowedOrigins.includes(origin))) {
+  if (origin && isOriginAllowed(origin, config.allowedOrigins, host)) {
     res.setHeader('Access-Control-Allow-Origin', origin);
     res.setHeader('Vary', 'Origin');
   }

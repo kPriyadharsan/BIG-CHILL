@@ -1,4 +1,4 @@
-export type FlavorId = 'yuzu-coast' | 'blood-orange' | 'glacier-mint' | 'midnight-fig';
+export type FlavorId = 'espresso-wave' | 'zen-matcha' | 'ruby-berry' | 'velvet-ube';
 
 export interface FlavorPalette {
   backdrop: string;
@@ -40,7 +40,7 @@ export interface BeverageProduct {
   accentLabel: string;
   nutrition: BeverageNutrition;
   palette: FlavorPalette;
-  garnishType: 'citrus-yuzu' | 'blood-orange' | 'mint-lime' | 'sliced-fig';
+  garnishType: 'coffee-bean' | 'matcha-leaf' | 'strawberry' | 'ube-slice';
 }
 
 export interface SixPackBundlePolicy {

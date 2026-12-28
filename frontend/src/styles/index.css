@@ -1,18 +1,18 @@
 @import "tailwindcss";
 
 :root {
-  --bc-backdrop: #fff8e7;
-  --bc-liquid-top: #fbbf24;
-  --bc-liquid-deep: #d97706;
-  --bc-liquid-crest: #fde68a;
-  --bc-wordmark: #f59e0b;
-  --bc-ink: #2c1a04;
-  --bc-muted-ink: #6b491a;
-  --bc-can-primary: #f7c948;
-  --bc-can-secondary: #fff4d2;
-  --bc-can-accent: #b45309;
-  --bc-pill-bg: #2c1a04;
-  --bc-pill-text: #fff8e7;
+  --bc-backdrop: #faf3e8;
+  --bc-liquid-top: #8b421a;
+  --bc-liquid-deep: #240d05;
+  --bc-liquid-crest: #f2b885;
+  --bc-wordmark: #c96832;
+  --bc-ink: #261209;
+  --bc-muted-ink: #6a402a;
+  --bc-can-primary: #c96832;
+  --bc-can-secondary: #faf3e8;
+  --bc-can-accent: #5a2810;
+  --bc-pill-bg: #261209;
+  --bc-pill-text: #faf3e8;
 }
 
 @layer base {

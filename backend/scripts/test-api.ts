@@ -42,7 +42,7 @@ function makeMockRes(): MockResponse {
 
 function makeMockReq(
   method: string,
-  options?: { query?: Record<string, string>; body?: unknown; origin?: string }
+  options?: { query?: Record<string, string>; body?: unknown; origin?: string; host?: string }
 ): VercelRequest {
   return {
     method,
@@ -50,6 +50,7 @@ function makeMockReq(
     body: options?.body,
     headers: {
       ...(options?.origin ? { origin: options.origin } : {}),
+      ...(options?.host ? { host: options.host } : {}),
     },
     cookies: {},
   } as unknown as VercelRequest;
@@ -83,7 +84,7 @@ function runTests(): void {
 
   // 4. Products GET filter valid & invalid
   const filteredRes = makeMockRes();
-  productsHandler(makeMockReq('GET', { query: { flavor: 'midnight-fig' } }), filteredRes.res);
+  productsHandler(makeMockReq('GET', { query: { flavor: 'velvet-ube' } }), filteredRes.res);
   assert.equal(filteredRes.statusCode, 200);
   assert.equal((filteredRes.body as { data: { products: unknown[] } }).data.products.length, 1);
 
@@ -98,17 +99,17 @@ function runTests(): void {
       body: {
         customer: { name: 'Alex Rivera', email: 'alex@example.com', note: 'Extra cold' },
         items: [
-          { kind: 'single', flavorId: 'yuzu-coast', quantity: 2 },
+          { kind: 'single', flavorId: 'espresso-wave', quantity: 2 },
           {
             kind: 'six-pack',
             quantity: 1,
             slots: [
-              'yuzu-coast',
-              'blood-orange',
-              'glacier-mint',
-              'midnight-fig',
-              'midnight-fig',
-              'blood-orange',
+              'espresso-wave',
+              'ruby-berry',
+              'zen-matcha',
+              'velvet-ube',
+              'velvet-ube',
+              'ruby-berry',
             ],
           },
         ],
@@ -138,13 +139,13 @@ function runTests(): void {
             kind: 'six-pack',
             quantity: 1,
             slots: [
-              'yuzu-coast',
-              'yuzu-coast',
-              'yuzu-coast',
-              'yuzu-coast',
-              'yuzu-coast',
-              'yuzu-coast',
-              'yuzu-coast',
+              'espresso-wave',
+              'espresso-wave',
+              'espresso-wave',
+              'espresso-wave',
+              'espresso-wave',
+              'espresso-wave',
+              'espresso-wave',
             ],
           },
         ],
@@ -164,7 +165,40 @@ function runTests(): void {
   ordersHandler(makeMockReq('OPTIONS', { origin: 'http://127.0.0.1:5173' }), preflightRes.res);
   assert.equal(preflightRes.statusCode, 204);
 
-  console.log('All 8 backend API handler assertions passed.');
+  // 9. CORS wildcard Vercel preview origin allowed & spoofed origin rejected
+  const prevAllowed = process.env.ALLOWED_ORIGINS;
+  process.env.ALLOWED_ORIGINS = 'https://*.vercel.app';
+  const previewCorsRes = makeMockRes();
+  healthHandler(
+    makeMockReq('GET', { origin: 'https://big-chill-git-main.vercel.app' }),
+    previewCorsRes.res
+  );
+  assert.equal(
+    previewCorsRes.headers['access-control-allow-origin'],
+    'https://big-chill-git-main.vercel.app'
+  );
+  const spoofCorsRes = makeMockRes();
+  healthHandler(
+    makeMockReq('GET', { origin: 'https://evil.com/big-chill.vercel.app' }),
+    spoofCorsRes.res
+  );
+  assert.equal(spoofCorsRes.headers['access-control-allow-origin'], undefined);
+  const sameOriginRes = makeMockRes();
+  healthHandler(
+    makeMockReq('GET', { origin: 'https://custom-domain.example', host: 'custom-domain.example' }),
+    sameOriginRes.res
+  );
+  assert.equal(
+    sameOriginRes.headers['access-control-allow-origin'],
+    'https://custom-domain.example'
+  );
+  if (prevAllowed === undefined) {
+    delete process.env.ALLOWED_ORIGINS;
+  } else {
+    process.env.ALLOWED_ORIGINS = prevAllowed;
+  }
+
+  console.log('All 9 backend API & CORS assertions passed.');
 }
 
 runTests();

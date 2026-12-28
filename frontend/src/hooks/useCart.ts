@@ -8,7 +8,7 @@ import type {
   SixPackBundlePolicy,
 } from '../types/beverage';
 
-const STORAGE_KEY = 'big-chill-bag-v1';
+const STORAGE_KEY = 'big-chill-bag-v2';
 
 function loadInitialCart(): CartEntry[] {
   try {

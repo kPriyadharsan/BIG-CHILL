@@ -58,10 +58,10 @@ BIG CHILL/
 
 | Flavor | Profile | Price |
 | --- | --- | --- |
-| **Yuzu Coast** | Sun-ripened yuzu peel, sea salt & crisp white tea | `$4.00` |
-| **Blood Orange** | Ruby Moro citrus, crushed ginger & sparkling spring water | `$4.00` |
-| **Glacier Mint** | Wild garden mint, Persian lime & alpine mineral fizz | `$4.00` |
-| **Midnight Fig** | Black mission fig, crushed hibiscus & smoked vanilla | `$4.25` |
+| **Espresso Wave** | Slow-steeped dark roast coffee, silky micro-foam & cold chill | `$4.00` |
+| **Zen Matcha** | Shade-grown spring tea leaf, whisked ice cold & zero heaviness | `$4.00` |
+| **Ruby Berry** | Crushed wild strawberries, velvety chill & zero caffeine | `$4.00` |
+| **Velvet Ube** | Purple yam & toasted coconut mist, clouded over crystal ice | `$4.25` |
 
 Custom 6-Pack bundle: mix any 6 cans for **`$21.00`** (server-validated).
 
@@ -97,19 +97,27 @@ npm run dev          # Starts Vite dev server at http://localhost:5173 (proxies 
 
 ## Vercel Deployment Configuration
 
-Deploy `frontend/` and `backend/` as **two separate Vercel projects**:
+All three `vercel.json` manifests are configured (`vercel.json`, `frontend/vercel.json`, and `backend/vercel.json`).
 
-### Backend project (`Root Directory: backend`)
-- Functions in `api/health.ts`, `api/products.ts`, `api/orders.ts` are auto-detected using `backend/vercel.json`.
-- Environment variables:
-  - `ALLOWED_ORIGINS` — comma-separated frontend origins (e.g., `https://big-chill.vercel.app`)
-  - `ORDER_CURRENCY` — ISO 4217 code (default `USD`)
-- Future integration placeholders (not currently wired): `DATABASE_URL`, `PAYMENT_PROVIDER_SECRET_KEY`.
+### Recommended: Two Separate Vercel Projects (Full Frontend + Serverless API)
 
-### Frontend project (`Root Directory: frontend`)
-- Framework preset: **Vite** (`npm run build`, output directory `dist`).
-- Environment variables:
-  - `VITE_API_BASE_URL` — deployed backend origin (e.g., `https://big-chill-api.vercel.app`). Leave empty in local Vite dev to use the `/api` proxy.
+1. **Backend API Project (`big-chill-api`)**
+   - Import repo `kPriyadharsan/BIG-CHILL` → set **Root Directory** to `backend`.
+   - Uses [backend/vercel.json](backend/vercel.json) (`framework: null`, `maxDuration: 10`, security + `no-store` headers).
+   - Auto-exposes: `GET /api/health`, `GET /api/products`, `POST /api/orders`.
+   - Environment variables:
+     - `ALLOWED_ORIGINS` — e.g. `https://big-chill.vercel.app,https://*.vercel.app` (supports exact origins, same-origin, and safe single-label wildcards).
+     - `ORDER_CURRENCY` — ISO 4217 code (default `USD`).
+     - Future placeholders (not wired): `DATABASE_URL`, `PAYMENT_PROVIDER_SECRET_KEY`.
+
+2. **Frontend Storefront Project (`big-chill-web`)**
+   - Import repo `kPriyadharsan/BIG-CHILL` → set **Root Directory** to `frontend`.
+   - Uses [frontend/vercel.json](frontend/vercel.json) (Vite build → `dist`, SPA rewrites excluding `/api/*` and static assets, immutable `/assets/*` caching, security headers).
+   - Environment variables:
+     - `VITE_API_BASE_URL` — deployed backend URL (e.g. `https://big-chill-api.vercel.app`). Leave empty in local Vite dev to use the `/api` proxy.
+
+### Quick Root Deployment (Frontend-only fallback if Root Directory is left as `./`)
+- Root [vercel.json](vercel.json) runs `npm --prefix frontend ci` and `npm --prefix frontend run build`, serving `frontend/dist`. Set `VITE_API_BASE_URL` to your deployed `backend` project to enable live `POST /api/orders` checkout.
 
 ## Mock Data & Payment Transparency
 

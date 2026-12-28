@@ -72,9 +72,9 @@ export function LiquidExperienceSection({
       {/* Subtle sticky atmospheric radial glow */}
       <div className="sticky top-0 h-[100svh] w-full overflow-hidden flex flex-col lg:flex-row items-center justify-center px-5 sm:px-10 lg:px-16">
         <div
-          className="absolute inset-0 pointer-events-none opacity-40"
+          className="absolute inset-0 pointer-events-none opacity-55"
           style={{
-            background: `radial-gradient(circle at 60% 48%, ${palette.liquidTop} 0%, transparent 56%)`,
+            background: `radial-gradient(circle at 60% 48%, ${palette.liquidTop} 0%, transparent 58%)`,
           }}
           aria-hidden="true"
         />

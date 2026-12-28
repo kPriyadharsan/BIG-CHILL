@@ -64,101 +64,89 @@ function drawBotanicalMotif(
   ctx.rotate(angle);
   ctx.scale(scale, scale);
 
-  if (flavor.garnishType === 'citrus-yuzu') {
-    ctx.fillStyle = '#F59E0B';
+  if (flavor.garnishType === 'coffee-bean') {
+    // Roasted coffee bean motif with curved center crease
+    ctx.fillStyle = '#3B1E10';
     ctx.beginPath();
-    ctx.arc(0, 0, 42, 0, Math.PI * 2);
+    ctx.ellipse(0, 0, 26, 36, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = '#FFFDF0';
+    ctx.strokeStyle = '#190A04';
+    ctx.lineWidth = 4.5;
+    ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.arc(0, 0, 35, 0, Math.PI * 2);
-    ctx.fill();
-    for (let i = 0; i < 8; i++) {
-      const a0 = (i * Math.PI) / 4 + 0.08;
-      const a1 = a0 + Math.PI / 4 - 0.16;
-      ctx.fillStyle = i % 2 === 0 ? '#FBBF24' : '#FCD34D';
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.arc(0, 0, 31, a0, a1);
-      ctx.closePath();
-      ctx.fill();
-    }
-    ctx.fillStyle = '#FFFDF0';
+    ctx.moveTo(0, -28);
+    ctx.bezierCurveTo(8, -10, -8, 10, 0, 28);
+    ctx.stroke();
+    ctx.strokeStyle = '#D6A478';
+    ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.arc(0, 0, 5, 0, Math.PI * 2);
-    ctx.fill();
-  } else if (flavor.garnishType === 'blood-orange') {
-    ctx.fillStyle = '#9F1239';
+    ctx.moveTo(0, -26);
+    ctx.bezierCurveTo(8, -10, -8, 10, 0, 26);
+    ctx.stroke();
+  } else if (flavor.garnishType === 'matcha-leaf') {
+    // Slender veined Japanese tea leaf motif
+    ctx.fillStyle = '#3F6B18';
     ctx.beginPath();
-    ctx.arc(0, 0, 42, 0, Math.PI * 2);
+    ctx.moveTo(0, 36);
+    ctx.bezierCurveTo(-24, 18, -28, -12, 0, -38);
+    ctx.bezierCurveTo(28, -12, 24, 18, 0, 36);
     ctx.fill();
-    ctx.fillStyle = '#FFE4E6';
-    ctx.beginPath();
-    ctx.arc(0, 0, 36, 0, Math.PI * 2);
-    ctx.fill();
-    for (let i = 0; i < 9; i++) {
-      const a0 = (i * Math.PI * 2) / 9 + 0.07;
-      const a1 = a0 + (Math.PI * 2) / 9 - 0.14;
-      ctx.fillStyle = i % 2 === 0 ? '#E11D48' : '#FB7185';
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.arc(0, 0, 31, a0, a1);
-      ctx.closePath();
-      ctx.fill();
-    }
-    ctx.fillStyle = '#FFF1F2';
-    ctx.beginPath();
-    ctx.arc(0, 0, 4.5, 0, Math.PI * 2);
-    ctx.fill();
-  } else if (flavor.garnishType === 'mint-lime') {
-    // Leaf cluster
-    ctx.fillStyle = '#0F766E';
-    ctx.beginPath();
-    ctx.ellipse(-18, -6, 26, 12, -0.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#14B8A6';
-    ctx.beginPath();
-    ctx.ellipse(16, 4, 24, 11, 0.45, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#CCFBF1';
+    ctx.strokeStyle = '#D9F99D';
     ctx.lineWidth = 2.4;
     ctx.beginPath();
-    ctx.moveTo(-36, 6);
-    ctx.lineTo(0, -18);
-    ctx.moveTo(0, -4);
-    ctx.lineTo(34, 14);
+    ctx.moveTo(0, 32);
+    ctx.lineTo(0, -32);
+    ctx.moveTo(0, 8);
+    ctx.lineTo(-14, -4);
+    ctx.moveTo(0, 8);
+    ctx.lineTo(14, -4);
     ctx.stroke();
-    // Little lime dot
-    ctx.fillStyle = '#A7F3D0';
+  } else if (flavor.garnishType === 'strawberry') {
+    // Plump seeded strawberry motif with green crown
+    ctx.fillStyle = '#DC1E48';
     ctx.beginPath();
-    ctx.arc(0, 18, 8, 0, Math.PI * 2);
+    ctx.moveTo(0, 34);
+    ctx.bezierCurveTo(-28, 18, -30, -14, -14, -22);
+    ctx.quadraticCurveTo(0, -28, 14, -22);
+    ctx.bezierCurveTo(30, -14, 28, 18, 0, 34);
     ctx.fill();
-  } else {
-    // Halved mission fig
-    ctx.fillStyle = '#3B0764';
+    ctx.fillStyle = '#15803D';
     ctx.beginPath();
-    ctx.moveTo(0, -44);
-    ctx.bezierCurveTo(28, -22, 36, 4, 34, 22);
-    ctx.bezierCurveTo(32, 42, 16, 46, 0, 46);
-    ctx.bezierCurveTo(-16, 46, -32, 42, -34, 22);
-    ctx.bezierCurveTo(-36, 4, -28, -22, 0, -44);
-    ctx.fill();
-    ctx.fillStyle = '#F3E8FF';
-    ctx.beginPath();
-    ctx.ellipse(0, 12, 26, 27, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#9D174D';
-    ctx.beginPath();
-    ctx.ellipse(0, 13, 19, 21, 0, 0, Math.PI * 2);
+    ctx.moveTo(-18, -22);
+    ctx.lineTo(-6, -16);
+    ctx.lineTo(0, -34);
+    ctx.lineTo(6, -16);
+    ctx.lineTo(18, -22);
+    ctx.lineTo(8, -10);
+    ctx.lineTo(0, -14);
+    ctx.lineTo(-8, -10);
+    ctx.closePath();
     ctx.fill();
     ctx.fillStyle = '#FDE68A';
-    for (let i = 0; i < 16; i++) {
-      const a = (i / 16) * Math.PI * 2;
-      const r = i % 2 === 0 ? 11 : 6;
+    for (const [sx, sy] of [[-10, -4], [0, -2], [10, -4], [-8, 10], [8, 10], [0, 18]]) {
       ctx.beginPath();
-      ctx.arc(Math.cos(a) * r, 13 + Math.sin(a) * r * 1.15, 1.8, 0, Math.PI * 2);
+      ctx.ellipse(sx, sy, 2.2, 3.2, 0, 0, Math.PI * 2);
       ctx.fill();
     }
+  } else {
+    // Oval ube purple yam slice with earthy dark bark rim & lavender marbling
+    ctx.fillStyle = '#381B2C';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 34, 27, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#8B5CF6';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 29, 22, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#DDD6FE';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 19, 14, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = '#6D28D9';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 9, 6.5, 0, 0, Math.PI * 2);
+    ctx.fill();
   }
 
   ctx.restore();
@@ -282,10 +270,10 @@ export function getCanWrapTexture(flavor: BeverageProduct): THREE.CanvasTexture 
   ctx.font = '700 16px "Plus Jakarta Sans", sans-serif';
   ctx.fillText(flavor.accentLabel.toUpperCase(), frontX, 442);
 
-  // Crisp flavor name inside liquid zone (high contrast dark ink on bright Yuzu)
-  const lowerTextColor = flavor.id === 'yuzu-coast' ? palette.ink : '#FFFFFF';
+  // Crisp white flavor name inside rich lower liquid zone
+  const lowerTextColor = '#FFFFFF';
   ctx.fillStyle = lowerTextColor;
-  ctx.shadowColor = flavor.id === 'yuzu-coast' ? 'rgba(255,255,255,0.28)' : 'rgba(0,0,0,0.24)';
+  ctx.shadowColor = 'rgba(0,0,0,0.28)';
   ctx.shadowBlur = 10;
   ctx.font = '800 68px "Bricolage Grotesque", "Plus Jakarta Sans", sans-serif';
   ctx.fillText(flavor.wordLeft.toUpperCase(), frontX, 650);
@@ -491,102 +479,26 @@ export function getGarnishSliceTexture(flavor: BeverageProduct): THREE.CanvasTex
   const c = size / 2;
   ctx.clearRect(0, 0, size, size);
 
-  if (flavor.garnishType === 'citrus-yuzu') {
-    ctx.fillStyle = '#EAB308';
+  if (flavor.garnishType === 'coffee-bean') {
+    ctx.fillStyle = '#3B1E10';
     ctx.beginPath();
-    ctx.arc(c, c, 122, 0, Math.PI * 2);
+    ctx.ellipse(c, c, 72, 98, 0.25, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = '#FFFDE8';
+  } else if (flavor.garnishType === 'matcha-leaf') {
+    ctx.fillStyle = '#4B7D1D';
     ctx.beginPath();
-    ctx.arc(c, c, 108, 0, Math.PI * 2);
+    ctx.ellipse(c, c, 54, 96, 0.2, 0, Math.PI * 2);
     ctx.fill();
-    for (let i = 0; i < 8; i++) {
-      const a0 = (i * Math.PI) / 4 + 0.08;
-      const a1 = a0 + Math.PI / 4 - 0.16;
-      ctx.fillStyle = i % 2 === 0 ? '#FACC15' : '#FDE047';
-      ctx.beginPath();
-      ctx.moveTo(c, c);
-      ctx.arc(c, c, 98, a0, a1);
-      ctx.closePath();
-      ctx.fill();
-    }
-    ctx.fillStyle = '#FFFDE8';
+  } else if (flavor.garnishType === 'strawberry') {
+    ctx.fillStyle = '#E11D48';
     ctx.beginPath();
-    ctx.arc(c, c, 16, 0, Math.PI * 2);
-    ctx.fill();
-  } else if (flavor.garnishType === 'blood-orange') {
-    ctx.fillStyle = '#BE123C';
-    ctx.beginPath();
-    ctx.arc(c, c, 122, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#FFE4E6';
-    ctx.beginPath();
-    ctx.arc(c, c, 108, 0, Math.PI * 2);
-    ctx.fill();
-    for (let i = 0; i < 10; i++) {
-      const a0 = (i * Math.PI * 2) / 10 + 0.06;
-      const a1 = a0 + (Math.PI * 2) / 10 - 0.12;
-      ctx.fillStyle = i % 2 === 0 ? '#E11D48' : '#FB7185';
-      ctx.beginPath();
-      ctx.moveTo(c, c);
-      ctx.arc(c, c, 98, a0, a1);
-      ctx.closePath();
-      ctx.fill();
-    }
-    ctx.fillStyle = '#FFF1F2';
-    ctx.beginPath();
-    ctx.arc(c, c, 14, 0, Math.PI * 2);
-    ctx.fill();
-  } else if (flavor.garnishType === 'mint-lime') {
-    ctx.fillStyle = '#0F766E';
-    ctx.beginPath();
-    ctx.arc(c, c, 122, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#ECFDF5';
-    ctx.beginPath();
-    ctx.arc(c, c, 108, 0, Math.PI * 2);
-    ctx.fill();
-    for (let i = 0; i < 8; i++) {
-      const a0 = (i * Math.PI) / 4 + 0.08;
-      const a1 = a0 + Math.PI / 4 - 0.16;
-      ctx.fillStyle = i % 2 === 0 ? '#2DD4BF' : '#5EEAD4';
-      ctx.beginPath();
-      ctx.moveTo(c, c);
-      ctx.arc(c, c, 98, a0, a1);
-      ctx.closePath();
-      ctx.fill();
-    }
-    ctx.fillStyle = '#ECFDF5';
-    ctx.beginPath();
-    ctx.arc(c, c, 14, 0, Math.PI * 2);
+    ctx.arc(c, c, 94, 0, Math.PI * 2);
     ctx.fill();
   } else {
-    // Rich purple fig interior
-    ctx.fillStyle = '#3B0764';
+    ctx.fillStyle = '#7B47DA';
     ctx.beginPath();
-    ctx.arc(c, c, 122, 0, Math.PI * 2);
+    ctx.ellipse(c, c, 102, 82, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = '#F3E8FF';
-    ctx.beginPath();
-    ctx.arc(c, c, 108, 0, Math.PI * 2);
-    ctx.fill();
-    const grad = ctx.createRadialGradient(c, c, 10, c, c, 96);
-    grad.addColorStop(0, '#BE123C');
-    grad.addColorStop(0.65, '#831843');
-    grad.addColorStop(1, '#581C87');
-    ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.arc(c, c, 95, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#FDE68A';
-    const rand = mulberry32(4411);
-    for (let i = 0; i < 52; i++) {
-      const a = rand() * Math.PI * 2;
-      const r = 10 + Math.sqrt(rand()) * 72;
-      ctx.beginPath();
-      ctx.arc(c + Math.cos(a) * r, c + Math.sin(a) * r, 3.2, 0, Math.PI * 2);
-      ctx.fill();
-    }
   }
 
   const tex = new THREE.CanvasTexture(canvas);
@@ -769,6 +681,17 @@ export function getSplashWingTexture(): THREE.CanvasTexture {
   ctx.bezierCurveTo(234, h * 0.72, 250, h * 0.86, 256, h);
   ctx.closePath();
   ctx.fill();
+
+  // Soft vertical bottom fade so splash wing merges invisibly into the liquid tank (zero hard bottom edge!)
+  ctx.globalCompositeOperation = 'destination-in';
+  const fadeMask = ctx.createLinearGradient(0, 0, 0, h);
+  fadeMask.addColorStop(0.0, 'rgba(255,255,255,1)');
+  fadeMask.addColorStop(0.72, 'rgba(255,255,255,1)');
+  fadeMask.addColorStop(0.92, 'rgba(255,255,255,0.22)');
+  fadeMask.addColorStop(1.0, 'rgba(255,255,255,0.0)');
+  ctx.fillStyle = fadeMask;
+  ctx.fillRect(0, 0, w, h);
+  ctx.globalCompositeOperation = 'source-over';
 
   // Internal glossy wet highlight streak along leading splash edge
   ctx.strokeStyle = 'rgba(255,255,255,0.98)';

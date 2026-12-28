@@ -23,7 +23,7 @@ export async function fetchCatalog(): Promise<{
 }> {
   try {
     const controller = new AbortController();
-    const timer = window.setTimeout(() => controller.abort(), 3200);
+    const timer = window.setTimeout(() => controller.abort(), 6000);
     const res = await fetch(`${API_BASE}/api/products`, {
       signal: controller.signal,
       headers: { Accept: 'application/json' },
@@ -60,7 +60,7 @@ export async function submitOrder(payload: SubmitOrderPayload): Promise<{
   mode: 'live-api' | 'client-demo-fallback';
 }> {
   const controller = new AbortController();
-  const timer = window.setTimeout(() => controller.abort(), 5000);
+  const timer = window.setTimeout(() => controller.abort(), 10000);
 
   try {
     const res = await fetch(`${API_BASE}/api/orders`, {

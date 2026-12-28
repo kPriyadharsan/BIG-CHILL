@@ -2,10 +2,10 @@ import { z } from 'zod';
 import type { FlavorId } from '../types/api.js';
 
 export const FLAVOR_IDS: readonly [FlavorId, ...FlavorId[]] = [
-  'yuzu-coast',
-  'blood-orange',
-  'glacier-mint',
-  'midnight-fig',
+  'espresso-wave',
+  'zen-matcha',
+  'ruby-berry',
+  'velvet-ube',
 ];
 
 export const flavorIdSchema = z.enum(FLAVOR_IDS);

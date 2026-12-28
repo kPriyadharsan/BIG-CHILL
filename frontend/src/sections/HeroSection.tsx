@@ -56,9 +56,9 @@ export function HeroSection({
     >
       {/* Subtle bottom liquid gradient backdrop fallback for mobile / pre-WebGL paint */}
       <div
-        className="absolute inset-x-0 bottom-0 h-[34%] pointer-events-none transition-all duration-700"
+        className="absolute inset-x-0 bottom-0 h-[36%] pointer-events-none transition-all duration-700"
         style={{
-          background: `linear-gradient(180deg, transparent 0%, ${palette.liquidDeep}66 55%, ${palette.liquidDeep} 100%)`,
+          background: `linear-gradient(180deg, transparent 0%, ${palette.liquidTop}88 45%, ${palette.liquidDeep} 100%)`,
         }}
         aria-hidden="true"
       />

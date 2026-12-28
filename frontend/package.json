@@ -4,6 +4,9 @@
   "private": true,
   "description": "BIG CHILL — Immersive 3D beverage e-commerce storefront.",
   "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "scripts": {
     "dev": "vite",
     "typecheck": "tsc --noEmit",

@@ -93,7 +93,7 @@ export function CanThumbnail({ flavor, className = 'w-10 h-auto', opened = false
         x="44"
         y="108"
         textAnchor="middle"
-        fill={id === 'yuzu-coast' ? palette.ink : '#FFFFFF'}
+        fill="#FFFFFF"
         fontSize="10.5"
         fontWeight="800"
         fontFamily="Bricolage Grotesque, Plus Jakarta Sans, sans-serif"
@@ -104,7 +104,7 @@ export function CanThumbnail({ flavor, className = 'w-10 h-auto', opened = false
         x="44"
         y="120"
         textAnchor="middle"
-        fill={id === 'yuzu-coast' ? palette.ink : '#FFFFFF'}
+        fill="#FFFFFF"
         fontSize="10.5"
         fontWeight="800"
         fontFamily="Bricolage Grotesque, Plus Jakarta Sans, sans-serif"

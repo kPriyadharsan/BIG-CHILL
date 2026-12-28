@@ -145,46 +145,49 @@ const FRONT_WAVE_FRAG = /* glsl */ `
 
   void main() {
     float y = vUv.y;
-    // Ultra-rich juicy beverage gradient: luminous flavor top -> deep velvet abyssal floor
-    float depth = pow(1.0 - y, 0.88);
-    vec3 deepAbyss = uColorDeep * 0.66;
-    vec3 col = mix(uColorTop, deepAbyss, depth);
+    // Ultra-dense, richly saturated poured beverage gradient with luminous subsurface body
+    float depth = pow(1.0 - y, 0.78);
+    vec3 richTop = uColorTop * 1.12;
+    vec3 deepAbyss = uColorDeep * 0.72;
+    vec3 col = mix(richTop, deepAbyss, depth);
+
+    // Rich subsurface glow band right beneath the waterline so liquid feels thick & alive
+    float scatter = exp(-pow((y - 0.86) * 5.2, 2.0));
+    col += uColorTop * scatter * 0.24;
 
     // Subtle volumetric slanted caustic light shafts swaying inside liquid
     float beamX = vUv.x + (1.0 - y) * 0.22;
     float shaft1 = exp(-pow((beamX - (0.28 + sin(uTime * 0.28) * 0.04)) * 9.0, 2.0));
     float shaft2 = exp(-pow((beamX - (0.56 + cos(uTime * 0.22) * 0.05)) * 7.5, 2.0));
     float shaft3 = exp(-pow((beamX - (0.82 + sin(uTime * 0.31) * 0.04)) * 10.5, 2.0));
-    float shafts = (shaft1 * 0.5 + shaft2 * 0.44 + shaft3 * 0.3) * (0.2 + 0.8 * y);
-    col += uColorCrest * shafts * 0.14;
+    float shafts = (shaft1 * 0.5 + shaft2 * 0.44 + shaft3 * 0.3) * (0.25 + 0.75 * y);
+    col += uColorCrest * shafts * 0.16;
 
     // Subtle animated submerged caustic ripples near upper waterline
     float c1 = sin((vUv.x * 24.0 + y * 9.0) - uTime * 1.15) * 0.5 + 0.5;
     float c2 = sin((vUv.x * 38.0 - y * 6.5) + uTime * 0.9) * 0.5 + 0.5;
-    float caustic = pow(c1 * c2, 4.5) * smoothstep(0.45, 0.97, y);
-    col += mix(uColorCrest, vec3(1.0), 0.35) * caustic * 0.22;
+    float caustic = pow(c1 * c2, 4.0) * smoothstep(0.4, 0.97, y);
+    col += mix(uColorCrest, vec3(1.0), 0.32) * caustic * 0.24;
 
-    // Razor-crisp THIN glass meniscus rim matching BigChill.mp4 (NO thick neon white bar!)
+    // Razor-crisp THIN glass meniscus rim matching BigChill.mp4
     float thinRim = smoothstep(0.984, 0.990, y) * (1.0 - smoothstep(0.991, 0.996, y));
     float glassDepth = smoothstep(0.968, 0.983, y) * (1.0 - smoothstep(0.983, 0.988, y));
     float topEdgeAA = 1.0 - smoothstep(0.993, 0.999, y);
 
-    // Foam intensifies naturally on steeper wave slopes & fresh splash impacts
     float slopeFoam = smoothstep(0.32, 1.1, abs(vSlope));
     float foamMask = clamp(vFoam * 0.72 + slopeFoam * 0.38 + uSplashBoost * 0.24, 0.0, 1.0);
 
-    // Thin dark-rich glass rim line right under the crisp white specular meniscus
-    col *= 1.0 - glassDepth * 0.16;
-    col = mix(col, mix(uColorCrest, vec3(1.0), 0.72), thinRim * (0.68 + foamMask * 0.3));
-    col = mix(col, uColorCrest * 1.1, smoothstep(0.96, 0.988, y) * foamMask * 0.24);
+    col *= 1.0 - glassDepth * 0.18;
+    col = mix(col, mix(uColorCrest, vec3(1.0), 0.72), thinRim * (0.72 + foamMask * 0.28));
+    col = mix(col, uColorCrest * 1.14, smoothstep(0.955, 0.988, y) * foamMask * 0.26);
 
     // Delicate inner glow behind center submerged can silhouette
     float centerGlow = exp(-pow((vUv.x - 0.5) * 4.4, 2.0)) * smoothstep(0.08, 0.85, y);
-    col += uColorCrest * centerGlow * 0.09;
+    col += uColorCrest * centerGlow * 0.1;
 
-    // Rich glossy alpha: crisp dark-saturated juice showing submerged fruits & can label cleanly
-    float alpha = mix(0.66, 0.96, depth);
-    alpha = max(alpha, thinRim * 0.92);
+    // Dense glossy liquid opacity: vivid jewel-toned body with crisp submerged readability
+    float alpha = mix(0.82, 0.99, depth);
+    alpha = max(alpha, thinRim * 0.95);
     alpha *= topEdgeAA;
 
     gl_FragColor = vec4(col, alpha);
@@ -236,16 +239,16 @@ const TOP_SURFACE_FRAG = /* glsl */ `
     float backFade = smoothstep(1.0, 0.12, vUv.y);
     float sheen = smoothstep(-0.18, 0.42, vHeight);
 
-    vec3 col = mix(uColorTop, uColorCrest, sheen * 0.62 + 0.14);
+    vec3 col = mix(uColorTop * 1.06, uColorCrest, sheen * 0.56 + 0.08);
     // Faint sky reflection glints along undulating ridges
     float glint = pow(max(0.0, sin(vUv.x * 28.0 + uTime * 1.9) * cos(vUv.y * 10.0 - uTime * 1.3)), 4.0);
-    col += vec3(1.0) * (pow(sheen, 2.5) * 0.28 + glint * 0.16 + vFoam * 0.26);
+    col += vec3(1.0) * (pow(sheen, 2.5) * 0.3 + glint * 0.18 + vFoam * 0.28);
 
-    // Slight tinted darken near back edge for 3D pool perspective
-    col = mix(col, uColorDeep, smoothstep(0.65, 1.0, vUv.y) * 0.22);
+    // Rich deep liquid tint toward back edge for dense pool perspective
+    col = mix(col, uColorDeep * 0.88, smoothstep(0.55, 1.0, vUv.y) * 0.38);
 
-    float alpha = mix(0.28, 0.68, backFade) + vFoam * 0.12;
-    gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.85));
+    float alpha = mix(0.56, 0.88, backFade) + vFoam * 0.12;
+    gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.96));
   }
 `;
 
@@ -277,8 +280,8 @@ const FLOOD_FRAG = /* glsl */ `
   varying vec2 vUv;
 
   void main() {
-    float depth = pow(1.0 - vUv.y, 0.92);
-    vec3 col = mix(uColorTop, uColorDeep, depth * 0.85);
+    float depth = pow(1.0 - vUv.y, 0.85);
+    vec3 col = mix(uColorTop * 1.08, uColorDeep * 0.82, depth * 0.9);
 
     // Dramatic diagonal volumetric god rays matching frames 00:00.000, 00:02.000, 00:06.250
     float bx = vUv.x + (1.0 - vUv.y) * 0.26;
@@ -294,9 +297,9 @@ const FLOOD_FRAG = /* glsl */ `
     col = mix(col, mix(uColorCrest, vec3(1.0), 0.45), meniscus * 0.72);
     col = mix(col, vec3(1.0), rim * 0.9);
 
-    // Rich translucent saturation so wordmark faintly glows through flooded liquid!
-    float a = (0.88 + depth * 0.08) * uAlpha;
-    a = max(a, rim * uAlpha * 0.96);
+    // Dense saturated flood wave (still reveals softly glowing wordmark behind it!)
+    float a = (0.94 + depth * 0.05) * uAlpha;
+    a = max(a, rim * uAlpha * 0.98);
     a *= topAA;
     gl_FragColor = vec4(col, a);
   }
@@ -435,8 +438,12 @@ export function LiquidSurfaceScene({
     return geo;
   }, []);
 
-  // Rich studio composition matching BigChill.mp4: floating crystal ice + whole & halved 3D fruits + submerged tumbling fruits!
+  // Authentic per-flavor studio prop layout matching BigChill.mp4 (00:07.5, 00:10.0, 00:12.0, 00:14.5!)
   const props = useMemo<FloatingProp[]>(() => {
+    const isLeaf = flavor.garnishType === 'matcha-leaf';
+    const isBerry = flavor.garnishType === 'strawberry';
+    const isUbe = flavor.garnishType === 'ube-slice';
+
     const list: FloatingProp[] = [
       // Sparkling beveled crystal ice cubes framing left & right
       { id: 0, x: -3.28, yOffset: 0.08, z: 0.52, scale: 0.98, rotX: 0.48, rotY: 0.62, rotZ: 0.22, speed: 1.0, phase: 0.3, kind: 'ice' },
@@ -444,24 +451,147 @@ export function LiquidSurfaceScene({
       { id: 2, x: 2.22, yOffset: 0.04, z: 0.82, scale: 0.92, rotX: -0.34, rotY: 0.92, rotZ: -0.28, speed: 1.15, phase: 1.7, kind: 'ice' },
       { id: 3, x: 3.92, yOffset: 0.14, z: -0.05, scale: 0.96, rotX: 0.28, rotY: -0.5, rotZ: 0.4, speed: 0.92, phase: 2.9, kind: 'ice' },
 
-      // Plump floating surface fruits (whole + juicy carved halves)
-      { id: 4, x: -2.56, yOffset: 0.14, z: 0.72, scale: 1.08, rotX: 0.22, rotY: 0.45, rotZ: 0.18, speed: 1.08, phase: 1.2, kind: 'fruit-whole' },
-      { id: 5, x: -3.92, yOffset: 0.08, z: 0.02, scale: 0.96, rotX: 0.62, rotY: -0.38, rotZ: -0.22, speed: 0.95, phase: 3.1, kind: 'fruit-half' },
-      { id: 6, x: 1.62, yOffset: 0.16, z: 0.95, scale: 0.94, rotX: 0.68, rotY: -0.4, rotZ: 0.32, speed: 1.18, phase: 2.1, kind: 'fruit-half' },
-      { id: 7, x: 3.08, yOffset: 0.12, z: 0.56, scale: 1.1, rotX: 0.18, rotY: -0.65, rotZ: -0.24, speed: 1.05, phase: 0.6, kind: 'fruit-whole' },
-      { id: 8, x: 4.35, yOffset: -0.04, z: 0.28, scale: 0.92, rotX: 0.54, rotY: 0.32, rotZ: -0.15, speed: 0.88, phase: 1.8, kind: 'fruit-half' },
+      // Surface hero botanicals / fruits (tilted to showcase crease, veins, calyx crown, or bark rim!)
+      {
+        id: 4,
+        x: -2.56,
+        yOffset: isBerry ? 0.16 : 0.12,
+        z: 0.72,
+        scale: isLeaf ? 0.98 : isBerry ? 1.12 : isUbe ? 1.08 : 0.94,
+        rotX: isUbe ? 0.38 : isLeaf ? 0.25 : 0.2,
+        rotY: isBerry ? 0.35 : 0.42,
+        rotZ: isUbe ? -0.28 : 0.28,
+        speed: 1.08,
+        phase: 1.2,
+        kind: 'fruit-whole',
+      },
+      {
+        id: 5,
+        x: -3.88,
+        yOffset: 0.08,
+        z: 0.05,
+        scale: isBerry ? 1.04 : isUbe ? 1.04 : 0.88,
+        rotX: isUbe ? 0.48 : 0.3,
+        rotY: -0.38,
+        rotZ: isUbe ? 0.22 : -0.24,
+        speed: 0.95,
+        phase: 3.1,
+        kind: 'fruit-whole',
+      },
+      {
+        id: 6,
+        x: 1.62,
+        yOffset: isBerry ? 0.18 : 0.14,
+        z: 0.95,
+        scale: isBerry ? 1.08 : isUbe ? 0.98 : 0.84,
+        rotX: isUbe ? 0.42 : 0.22,
+        rotY: -0.45,
+        rotZ: isUbe ? 0.3 : 0.34,
+        speed: 1.18,
+        phase: 2.1,
+        kind: 'fruit-whole',
+      },
+      {
+        id: 7,
+        x: 3.08,
+        yOffset: 0.12,
+        z: 0.56,
+        scale: isBerry ? 1.14 : isUbe ? 1.12 : 0.96,
+        rotX: isUbe ? 0.34 : 0.24,
+        rotY: -0.58,
+        rotZ: isUbe ? -0.24 : -0.32,
+        speed: 1.05,
+        phase: 0.6,
+        kind: 'fruit-whole',
+      },
+      {
+        id: 8,
+        x: 4.32,
+        yOffset: -0.02,
+        z: 0.28,
+        scale: isUbe ? 1.0 : 0.86,
+        rotX: isUbe ? 0.52 : 0.18,
+        rotY: 0.3,
+        rotZ: -0.2,
+        speed: 0.88,
+        phase: 1.8,
+        kind: 'fruit-whole',
+      },
 
-      // Deeper FULLY SUBMERGED tumbling fruits glowing through translucent liquid (just like BigChill.mp4!)
-      { id: 9, x: -2.28, yOffset: -1.18, z: 1.08, scale: 0.96, rotX: 0.75, rotY: 0.38, rotZ: 0.44, speed: 0.72, phase: 3.8, kind: 'fruit-whole' },
-      { id: 10, x: 2.68, yOffset: -1.28, z: 1.12, scale: 0.86, rotX: 0.95, rotY: -0.22, rotZ: 0.36, speed: 0.68, phase: 4.6, kind: 'fruit-half' },
-      { id: 11, x: -3.55, yOffset: -1.62, z: 1.02, scale: 0.78, rotX: 0.45, rotY: 0.72, rotZ: -0.32, speed: 0.62, phase: 5.2, kind: 'fruit-half' },
+      // Deeper FULLY SUBMERGED tumbling botanicals visible through translucent liquid
+      {
+        id: 9,
+        x: -2.28,
+        yOffset: -1.16,
+        z: 1.08,
+        scale: isBerry ? 1.05 : isUbe ? 1.02 : 0.88,
+        rotX: isUbe ? 0.92 : 0.45,
+        rotY: 0.38,
+        rotZ: 0.48,
+        speed: 0.72,
+        phase: 3.8,
+        kind: 'fruit-whole',
+      },
+      {
+        id: 10,
+        x: 2.68,
+        yOffset: -1.26,
+        z: 1.12,
+        scale: isBerry ? 0.98 : isUbe ? 0.94 : 0.84,
+        rotX: isUbe ? 1.02 : 0.35,
+        rotY: -0.25,
+        rotZ: -0.36,
+        speed: 0.68,
+        phase: 4.6,
+        kind: 'fruit-whole',
+      },
+      {
+        id: 11,
+        x: -3.52,
+        yOffset: -1.58,
+        z: 1.02,
+        scale: isBerry ? 0.9 : 0.78,
+        rotX: isUbe ? 0.78 : 0.25,
+        rotY: 0.72,
+        rotZ: -0.32,
+        speed: 0.62,
+        phase: 5.2,
+        kind: 'fruit-whole',
+      },
+      // Extra floating accent piece flanking left/right like BigChill.mp4
+      {
+        id: 12,
+        x: -1.42,
+        yOffset: -0.92,
+        z: 1.12,
+        scale: isLeaf ? 0.72 : 0.74,
+        rotX: isUbe ? 0.66 : 0.3,
+        rotY: 0.55,
+        rotZ: 0.52,
+        speed: 0.78,
+        phase: 2.7,
+        kind: 'fruit-whole',
+      },
+      {
+        id: 13,
+        x: 1.56,
+        yOffset: -1.04,
+        z: 1.08,
+        scale: isLeaf ? 0.76 : 0.78,
+        rotX: isUbe ? 0.74 : -0.22,
+        rotY: -0.45,
+        rotZ: -0.42,
+        speed: 0.82,
+        phase: 1.4,
+        kind: 'fruit-whole',
+      },
     ];
-    // Extra floating serrated spearmint leaf clusters for Glacier Mint!
-    if (flavor.garnishType === 'mint-lime') {
+
+    // Extra fluttering tea leaves drifting near surface for Zen Matcha
+    if (isLeaf) {
       list.push(
-        { id: 12, x: -2.06, yOffset: 0.22, z: 0.92, scale: 0.92, rotX: 0.35, rotY: 0.6, rotZ: 0.42, speed: 1.2, phase: 0.5, kind: 'leaf' },
-        { id: 13, x: 2.58, yOffset: 0.24, z: 0.82, scale: 0.88, rotX: -0.28, rotY: -0.5, rotZ: -0.46, speed: 1.1, phase: 2.4, kind: 'leaf' },
-        { id: 14, x: -3.1, yOffset: -0.85, z: 1.14, scale: 0.78, rotX: 0.6, rotY: 0.25, rotZ: 0.55, speed: 0.8, phase: 3.6, kind: 'leaf' }
+        { id: 14, x: -2.02, yOffset: 0.28, z: 0.92, scale: 0.78, rotX: 0.42, rotY: 0.6, rotZ: 0.55, speed: 1.2, phase: 0.5, kind: 'leaf' },
+        { id: 15, x: 2.58, yOffset: 0.26, z: 0.82, scale: 0.82, rotX: -0.28, rotY: -0.5, rotZ: -0.62, speed: 1.1, phase: 2.4, kind: 'leaf' }
       );
     }
     return list;
@@ -578,21 +708,21 @@ export function LiquidSurfaceScene({
       const rise = Math.sin(Math.pow(p, 0.48) * Math.PI);
       const flare = 0.72 + p * 0.85;
       mesh.position.set(
-        sp.centerX + dir * (0.50 + p * 0.44),
-        -0.62 + waveSim.sampleHeight(sp.centerX + dir * 0.5) * 0.55,
+        sp.centerX + dir * (0.64 + p * 0.42),
+        -0.58 + waveSim.sampleHeight(sp.centerX + dir * 0.55) * 0.55,
         zShift
       );
-      mesh.scale.set(dir * widthMult * flare * sp.intensity, Math.max(0.05, rise * 1.65 * sp.intensity), 1);
+      mesh.scale.set(dir * widthMult * flare * sp.intensity, Math.max(0.05, rise * 1.52 * sp.intensity), 1);
       mesh.rotation.set(-0.08 * dir, dir * 0.32, -dir * (0.1 + p * 0.38));
       const mat = mesh.material as THREE.MeshPhysicalMaterial;
-      mat.opacity = Math.max(0, Math.sin(p * Math.PI) * 0.96);
-      // Rich saturated flavor liquid splash (matches BigChill.mp4 00:07.0, 00:09.0, 00:11.0, 00:13.5!)
-      mat.color.copy(frontUniforms.uColorTop.value).lerp(frontUniforms.uColorDeep.value, 0.25);
+      mat.opacity = Math.max(0, Math.sin(p * Math.PI) * 0.98);
+      // Dense saturated flavor liquid splash
+      mat.color.copy(frontUniforms.uColorTop.value).lerp(frontUniforms.uColorDeep.value, 0.18);
     };
 
-    animateWing(wingLeftRef.current, -1, 0.45, 0.0, 1.08);
-    animateWing(wingRightRef.current, 1, 0.38, 0.025, 1.16);
-    animateWing(wingBackRef.current, -1, -0.35, 0.04, 1.32);
+    animateWing(wingLeftRef.current, -1, -0.05, 0.0, 1.05);
+    animateWing(wingRightRef.current, 1, -0.08, 0.025, 1.12);
+    animateWing(wingBackRef.current, -1, -0.45, 0.04, 1.28);
 
     // 4. Compact misty underwater vortex foam curls hugging tightly to submerged can flanks!
   // 1. Add delicate mirror glint highlight on top plane right behind floating fruits

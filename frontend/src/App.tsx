@@ -23,7 +23,7 @@ export default function App() {
   const rootRef = useRef<HTMLDivElement>(null);
   const [catalog, setCatalog] = useState<ProductCatalogResponse>(FALLBACK_CATALOG);
   const [apiSource, setApiSource] = useState<'live-api' | 'fallback'>('fallback');
-  const [activeFlavorId, setActiveFlavorId] = useState<FlavorId>('yuzu-coast');
+  const [activeFlavorId, setActiveFlavorId] = useState<FlavorId>('espresso-wave');
   const [pendingFlavorId, setPendingFlavorId] = useState<FlavorId | null>(null);
   const [headerSubmerged, setHeaderSubmerged] = useState(false);
   const [switchVersion, setSwitchVersion] = useState(0);
