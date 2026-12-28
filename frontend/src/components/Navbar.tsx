@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Menu, ShoppingBag, Volume2, VolumeX, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { BeverageProduct } from '../types/beverage';
+import { BrandLogo } from './BrandLogo';
 
 export interface NavItem {
   id: string;
@@ -56,17 +57,14 @@ export function Navbar({
         }}
       >
         <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-10 flex items-center justify-between gap-4">
-          {/* Brand wordmark */}
+          {/* Brand wordmark + logo */}
           <a
             href="#hero"
-            className="font-display font-extrabold text-xl sm:text-2xl tracking-[-0.04em] leading-none flex items-center gap-1.5 shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 rounded transition-colors duration-300"
+            className="font-display font-extrabold text-xl sm:text-2xl tracking-[-0.04em] leading-none flex items-center gap-2.5 shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 rounded transition-colors duration-300"
             style={{ color: fg }}
             aria-label="BIG CHILL home"
           >
-            <span
-              className="inline-block w-2.5 h-2.5 rounded-full transition-colors duration-500"
-              style={{ backgroundColor: waveStroke }}
-            />
+            <BrandLogo className="w-8 h-8 sm:w-9 sm:h-9 drop-shadow-sm" />
             BIG CHILL
           </a>
 
@@ -180,7 +178,8 @@ export function Navbar({
             aria-label="Mobile navigation"
           >
             <div className="flex items-center justify-between">
-              <span className="font-display font-extrabold text-2xl tracking-[-0.04em]">
+              <span className="font-display font-extrabold text-2xl tracking-[-0.04em] flex items-center gap-2.5">
+                <BrandLogo className="w-9 h-9" />
                 BIG CHILL
               </span>
               <button

@@ -1,5 +1,24 @@
 import * as THREE from 'three';
 import type { BeverageProduct } from '../../types/beverage';
+import bigChillLogoUrl from '../../assets/big-chill-logo.png';
+
+let brandLogoImg: HTMLImageElement | null = null;
+let brandLogoLoaded = false;
+const onLogoLoadCallbacks: Array<() => void> = [];
+
+if (typeof Image !== 'undefined') {
+  const img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.onload = () => {
+    brandLogoImg = img;
+    brandLogoLoaded = true;
+    while (onLogoLoadCallbacks.length > 0) {
+      const cb = onLogoLoadCallbacks.pop();
+      cb?.();
+    }
+  };
+  img.src = bigChillLogoUrl;
+}
 
 function mulberry32(seed: number) {
   let a = seed;
@@ -229,22 +248,39 @@ export function getCanWrapTexture(flavor: BeverageProduct): THREE.CanvasTexture 
   // Front face center (u = 0.5 -> x = 512)
   const frontX = 512;
 
-  // Small editorial pill badge above wordmark
-  ctx.fillStyle = palette.ink;
-  ctx.beginPath();
-  ctx.roundRect(frontX - 108, 130, 216, 40, 20);
-  ctx.fill();
-  ctx.fillStyle = palette.canSecondary;
-  ctx.font = '700 18px "Plus Jakarta Sans", sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(flavor.accentLabel.toUpperCase(), frontX, 150);
+  const paintLogo = () => {
+    if (!brandLogoImg) return;
+    // Cylinder UV aspect correction: wrap circumference (2*pi*0.56 = 3.518) / sleeve height (2.18) = 1.614
+    const drawH = 174;
+    const drawW = Math.round(drawH / 1.614);
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.18)';
+    ctx.shadowBlur = 12;
+    ctx.shadowOffsetY = 4;
+    ctx.drawImage(brandLogoImg, frontX - drawW / 2, 52, drawW, drawH);
+    ctx.restore();
+  };
+
+  if (brandLogoLoaded && brandLogoImg) {
+    paintLogo();
+  }
 
   // Giant bold brand wordmark on front
   ctx.fillStyle = palette.ink;
-  ctx.font = '900 112px "Bricolage Grotesque", "Plus Jakarta Sans", sans-serif';
-  ctx.fillText('BIG', frontX, 275);
-  ctx.fillText('CHILL', frontX, 378);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '900 98px "Bricolage Grotesque", "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('BIG', frontX, 286);
+  ctx.fillText('CHILL', frontX, 376);
+
+  // Small editorial pill badge beneath wordmark
+  ctx.fillStyle = palette.ink;
+  ctx.beginPath();
+  ctx.roundRect(frontX - 104, 424, 208, 36, 18);
+  ctx.fill();
+  ctx.fillStyle = palette.canSecondary;
+  ctx.font = '700 16px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText(flavor.accentLabel.toUpperCase(), frontX, 442);
 
   // Crisp flavor name inside liquid zone (high contrast dark ink on bright Yuzu)
   const lowerTextColor = flavor.id === 'yuzu-coast' ? palette.ink : '#FFFFFF';
@@ -322,6 +358,14 @@ export function getCanWrapTexture(flavor: BeverageProduct): THREE.CanvasTexture 
   texture.wrapS = THREE.RepeatWrapping;
   texture.wrapT = THREE.ClampToEdgeWrapping;
   texture.needsUpdate = true;
+
+  if (!brandLogoLoaded) {
+    onLogoLoadCallbacks.push(() => {
+      paintLogo();
+      texture.needsUpdate = true;
+    });
+  }
+
   wrapCache.set(flavor.id, texture);
   return texture;
 }

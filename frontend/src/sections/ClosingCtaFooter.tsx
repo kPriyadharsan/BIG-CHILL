@@ -1,5 +1,6 @@
 import { ArrowUp, ArrowUpRight } from 'lucide-react';
 import type { BeverageProduct } from '../types/beverage';
+import { BrandLogo } from '../components/BrandLogo';
 
 interface ClosingCtaFooterProps {
   activeFlavor: BeverageProduct;
@@ -25,6 +26,7 @@ export function ClosingCtaFooter({ activeFlavor, onOpenBag }: ClosingCtaFooterPr
       <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-10 pt-24 pb-12">
         {/* Closing Hero CTA */}
         <div data-bc-reveal className="text-center max-w-4xl mx-auto space-y-6 pb-20 border-b border-white/15">
+          <BrandLogo className="w-20 h-20 sm:w-24 sm:h-24 mx-auto drop-shadow-[0_12px_32px_rgba(14,165,233,0.42)]" />
           <p className="font-mono-tech text-[11px] uppercase tracking-[0.26em] text-white/65">
             Stay Frosty · Grab Your Crate
           </p>
@@ -55,7 +57,8 @@ export function ClosingCtaFooter({ activeFlavor, onOpenBag }: ClosingCtaFooterPr
         {/* Footer links row */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 py-12 text-sm">
           <div className="col-span-2 md:col-span-1 space-y-2.5">
-            <p className="font-display font-extrabold text-xl tracking-[-0.03em]">
+            <p className="font-display font-extrabold text-xl tracking-[-0.03em] flex items-center gap-2.5">
+              <BrandLogo className="w-8 h-8" />
               BIG CHILL
             </p>
             <p className="text-white/65 leading-relaxed max-w-[240px]">

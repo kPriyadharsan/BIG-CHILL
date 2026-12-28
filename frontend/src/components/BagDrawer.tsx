@@ -10,6 +10,7 @@ import type {
 } from '../types/beverage';
 import { formatMoney, submitOrder } from '../services/api';
 import { CanThumbnail } from './CanThumbnail';
+import { BrandLogo } from './BrandLogo';
 
 interface BagDrawerProps {
   open: boolean;
@@ -129,13 +130,16 @@ export function BagDrawer({
           >
             {/* Header */}
             <div className="px-6 pt-6 pb-4 flex items-center justify-between border-b border-black/8">
-              <div>
-                <h2 className="font-display font-extrabold text-2xl tracking-[-0.03em]">
-                  Your bag
-                </h2>
-                <p className="text-xs font-mono-tech uppercase tracking-wider text-black/50 mt-0.5">
-                  {apiSource === 'live-api' ? 'API Connected' : 'Local Preview Mode'}
-                </p>
+              <div className="flex items-center gap-3">
+                <BrandLogo className="w-9 h-9" />
+                <div>
+                  <h2 className="font-display font-extrabold text-2xl tracking-[-0.03em] leading-none">
+                    Your bag
+                  </h2>
+                  <p className="text-xs font-mono-tech uppercase tracking-wider text-black/50 mt-1">
+                    {apiSource === 'live-api' ? 'API Connected' : 'Local Preview Mode'}
+                  </p>
+                </div>
               </div>
               <button
                 type="button"

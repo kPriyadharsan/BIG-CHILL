@@ -1,4 +1,5 @@
 import type { BeverageProduct } from '../types/beverage';
+import bigChillLogoUrl from '../assets/big-chill-logo.png';
 
 interface CanThumbnailProps {
   flavor: BeverageProduct;
@@ -64,21 +65,30 @@ export function CanThumbnail({ flavor, className = 'w-10 h-auto', opened = false
       <rect x="20" y="28" width="9" height="110" fill="#FFFFFF" opacity="0.32" />
       <rect x="65" y="28" width="6" height="110" fill="#000000" opacity="0.14" />
 
+      {/* Embedded BIG CHILL crest */}
+      <image
+        href={bigChillLogoUrl}
+        x="30"
+        y="30"
+        width="28"
+        height="28"
+        preserveAspectRatio="xMidYMid meet"
+      />
       {/* Crisp wordmark */}
       <text
         x="44"
-        y="55"
+        y="69"
         textAnchor="middle"
         fill={palette.ink}
-        fontSize="11.5"
+        fontSize="9.8"
         fontWeight="900"
-        letterSpacing="-0.5"
+        letterSpacing="-0.4"
         fontFamily="Bricolage Grotesque, Plus Jakarta Sans, sans-serif"
       >
         BIG CHILL
       </text>
       {/* Accent stripe */}
-      <rect x="22" y="61" width="44" height="3" rx="1.5" fill={palette.canPrimary} />
+      <rect x="24" y="73.5" width="40" height="2.6" rx="1.3" fill={palette.canPrimary} />
       <text
         x="44"
         y="108"

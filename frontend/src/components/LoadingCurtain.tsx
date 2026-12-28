@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { BrandLogo } from './BrandLogo';
 
 interface LoadingCurtainProps {
   reducedMotion: boolean;
@@ -32,11 +33,12 @@ export function LoadingCurtain({ reducedMotion }: LoadingCurtainProps) {
           aria-hidden="true"
         >
           <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35 }}
-            className="text-center space-y-2"
+            initial={{ opacity: 0, y: 12, scale: 0.94 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.38 }}
+            className="flex flex-col items-center text-center space-y-3"
           >
+            <BrandLogo className="w-24 h-24 sm:w-28 sm:h-28 drop-shadow-[0_10px_28px_rgba(14,165,233,0.45)]" />
             <p className="font-display font-extrabold text-5xl sm:text-6xl tracking-[-0.04em]">
               BIG CHILL
             </p>

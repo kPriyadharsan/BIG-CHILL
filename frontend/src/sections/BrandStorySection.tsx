@@ -1,5 +1,6 @@
 import { Droplets, Leaf, Snowflake } from 'lucide-react';
 import type { BeverageProduct } from '../types/beverage';
+import { BrandLogo } from '../components/BrandLogo';
 
 interface BrandStorySectionProps {
   activeFlavor: BeverageProduct;
@@ -69,9 +70,12 @@ export function BrandStorySection({ activeFlavor }: BrandStorySectionProps) {
       <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
           <div data-bc-reveal className="lg:col-span-6 space-y-6">
-            <p className="font-mono-tech text-[11px] uppercase tracking-[0.22em] opacity-60">
-              Our Story · Built For Real Refreshment
-            </p>
+            <div className="flex items-center gap-3">
+              <BrandLogo className="w-11 h-11 drop-shadow-sm" />
+              <p className="font-mono-tech text-[11px] uppercase tracking-[0.22em] opacity-60">
+                Our Story · Built For Real Refreshment
+              </p>
+            </div>
             <h2
               id="story-heading"
               className="font-display font-extrabold text-4xl sm:text-6xl tracking-[-0.04em] leading-[0.95]"
