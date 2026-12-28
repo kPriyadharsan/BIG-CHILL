@@ -1,0 +1,122 @@
+@import "tailwindcss";
+
+:root {
+  --bc-backdrop: #fff8e7;
+  --bc-liquid-top: #fbbf24;
+  --bc-liquid-deep: #d97706;
+  --bc-liquid-crest: #fde68a;
+  --bc-wordmark: #f59e0b;
+  --bc-ink: #2c1a04;
+  --bc-muted-ink: #6b491a;
+  --bc-can-primary: #f7c948;
+  --bc-can-secondary: #fff4d2;
+  --bc-can-accent: #b45309;
+  --bc-pill-bg: #2c1a04;
+  --bc-pill-text: #fff8e7;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--bc-backdrop);
+    color: var(--bc-ink);
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    overflow-x: hidden;
+    background-color: var(--bc-backdrop);
+    color: var(--bc-ink);
+    transition: background-color 650ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 450ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  ::selection {
+    background-color: var(--bc-wordmark);
+    color: #fff;
+  }
+}
+
+.font-display {
+  font-family: "Bricolage Grotesque", "Plus Jakarta Sans", sans-serif;
+}
+
+.font-mono-tech {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Tactile fine grain overlay for editorial warmth without visual clutter */
+.editorial-grain {
+  background-image: radial-gradient(rgba(0, 0, 0, 0.045) 0.55px, transparent 0.55px);
+  background-size: 6px 6px;
+}
+
+/* Subtle animated squiggly underline for active nav item */
+@keyframes bc-wave-shift {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-16px);
+  }
+}
+
+.bc-nav-wave path {
+  animation: bc-wave-shift 2.4s linear infinite;
+}
+
+@keyframes bc-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.bc-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: bc-marquee 30s linear infinite;
+}
+
+.bc-marquee-track:hover {
+  animation-play-state: paused;
+}
+
+@keyframes bc-float-gentle {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(1.5deg);
+  }
+}
+
+.bc-float-fallback {
+  animation: bc-float-gentle 4.8s ease-in-out infinite;
+}
+
+/* Hide scrollbars cleanly where appropriate */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .bc-nav-wave path,
+  .bc-marquee-track,
+  .bc-float-fallback {
+    animation: none !important;
+  }
+}
