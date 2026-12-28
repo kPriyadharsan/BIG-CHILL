@@ -145,8 +145,8 @@ function HeroSceneContent({
     if (flood.phase === 'rising') {
       flood.progress += dt;
       // Slightly fuller lush timing matching original video rhythm
-      const p = Math.min(1, flood.progress / 0.62);
-      const eased = 1 - Math.pow(1 - p, 2.6);
+      const p = Math.min(1, flood.progress / 0.52);
+      const eased = 1 - Math.pow(1 - p, 2.5);
       flood.level = eased;
       setHeaderSubmerged(flood.level > 0.78);
 
@@ -173,21 +173,21 @@ function HeroSceneContent({
       flood.progress += dt;
       flood.level = 1.02;
       setHeaderSubmerged(true);
-      if (flood.progress >= 0.44) {
+      if (flood.progress >= 0.36) {
         flood.phase = 'draining';
         flood.progress = 0;
         propModeRef.current = 'rain-in';
       }
     } else if (flood.phase === 'draining') {
       flood.progress += dt;
-      const p = Math.min(1, flood.progress / 0.7);
+      const p = Math.min(1, flood.progress / 0.58);
       // Smooth weighted drain down to resting waterline (~0.36 level)
       const eased = 1 - Math.pow(p, 1.75);
       flood.level = eased;
       setHeaderSubmerged(flood.level > 0.78);
 
       // Release tilted can plunge right as waterline crosses midpoint (00:00.250, 00:02.250, 00:04.500!)
-      if (p >= 0.4 && !dropActiveRef.current && !impactDoneRef.current) {
+      if (p >= 0.35 && !dropActiveRef.current && !impactDoneRef.current) {
         dropActiveRef.current = true;
         dropAgeRef.current = 0;
       }

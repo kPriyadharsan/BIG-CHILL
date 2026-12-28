@@ -666,8 +666,9 @@ export function getBubbleSpriteTexture(): THREE.CanvasTexture {
 }
 
 /**
- * Painterly billowing underwater vortex foam plume hugging tightly against the
- * submerged can flank — zero hard stroke outlines, purely soft layered mist & curl.
+ * Calligraphic silky cream vortex curl texture matching BigChill.mp4 (00:10.000, 00:12.000, 00:14.500):
+ * Smooth tapering liquid ribbons spiraling cleanly upward from the submerged can edge —
+ * zero polka-dot stippling, purely fluid silk curls.
  */
 export function getVortexFoamTexture(): THREE.CanvasTexture {
   if (sharedMaps.vortex) return sharedMaps.vortex;
@@ -678,63 +679,52 @@ export function getVortexFoamTexture(): THREE.CanvasTexture {
   const ctx = canvas.getContext('2d')!;
   ctx.clearRect(0, 0, size, size);
 
-  // Soft misty base cloud clustered near bottom-left (right against the can edge)
-  const puffs = [
-    { x: 56, y: 196, r: 58, a: 0.34 },
-    { x: 84, y: 162, r: 54, a: 0.32 },
-    { x: 118, y: 130, r: 48, a: 0.30 },
-    { x: 146, y: 98, r: 42, a: 0.36 },
-    { x: 138, y: 66, r: 38, a: 0.40 },
-    { x: 112, y: 62, r: 30, a: 0.28 },
-    { x: 96, y: 84, r: 24, a: 0.22 },
-    { x: 168, y: 122, r: 36, a: 0.20 },
-    { x: 74, y: 124, r: 34, a: 0.24 },
-  ];
+  // Helper to stroke a smoothly tapering calligraphic ribbon along a bezier path
+  const drawTaperRibbon = (
+    p0: [number, number],
+    p1: [number, number],
+    p2: [number, number],
+    p3: [number, number],
+    maxW: number,
+    alpha: number,
+    blurPx: number
+  ) => {
+    ctx.save();
+    ctx.filter = blurPx > 0 ? `blur(${blurPx}px)` : 'none';
+    const steps = 42;
+    for (let i = 0; i < steps; i++) {
+      const t = i / (steps - 1);
+      const mt = 1 - t;
+      const x =
+        mt * mt * mt * p0[0] +
+        3 * mt * mt * t * p1[0] +
+        3 * mt * t * t * p2[0] +
+        t * t * t * p3[0];
+      const y =
+        mt * mt * mt * p0[1] +
+        3 * mt * mt * t * p1[1] +
+        3 * mt * t * t * p2[1] +
+        t * t * t * p3[1];
+      const taper = Math.sin(Math.pow(t, 0.72) * Math.PI);
+      const r = Math.max(0.8, maxW * taper);
+      ctx.fillStyle = `rgba(255,255,255,${alpha * (0.35 + taper * 0.65)})`;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  };
 
-  for (const p of puffs) {
-    const grad = ctx.createRadialGradient(p.x, p.y, 2, p.x, p.y, p.r);
-    grad.addColorStop(0, `rgba(255,255,255,${p.a})`);
-    grad.addColorStop(0.48, `rgba(255,255,255,${p.a * 0.45})`);
-    grad.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-    ctx.fill();
-  }
+  // Broad soft outer vapor wake
+  drawTaperRibbon([38, 224], [88, 172], [176, 128], [134, 52], 24, 0.14, 14);
+  drawTaperRibbon([54, 212], [108, 166], [164, 108], [104, 62], 16, 0.22, 8);
 
-  // Delicate internal vapor wisps drifting along curl arc (heavily blurred so never outline-like)
-  ctx.save();
-  ctx.filter = 'blur(12px)';
-  ctx.beginPath();
-  ctx.moveTo(42, 212);
-  ctx.bezierCurveTo(96, 178, 162, 134, 146, 78);
-  ctx.bezierCurveTo(138, 52, 108, 48, 96, 70);
-  ctx.strokeStyle = 'rgba(255,255,255,0.48)';
-  ctx.lineWidth = 28;
-  ctx.lineCap = 'round';
-  ctx.stroke();
-
-  ctx.filter = 'blur(7px)';
-  ctx.beginPath();
-  ctx.moveTo(58, 198);
-  ctx.bezierCurveTo(116, 162, 166, 118, 142, 68);
-  ctx.strokeStyle = 'rgba(255,255,255,0.38)';
-  ctx.lineWidth = 10;
-  ctx.stroke();
-  ctx.restore();
-
-  // Micro entrained air fizz specks scattered inside plume
-  const rand = mulberry32(88317);
-  for (let i = 0; i < 48; i++) {
-    const t = rand();
-    const cx = 56 + t * 94 + (rand() - 0.5) * 44;
-    const cy = 205 - t * 145 + (rand() - 0.5) * 40;
-    const r = 1.2 + rand() * 3.0;
-    ctx.fillStyle = `rgba(255,255,255,${0.2 + rand() * 0.45})`;
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.fill();
-  }
+  // Crisp calligraphic main vortex spiral curl
+  drawTaperRibbon([44, 220], [104, 180], [170, 122], [138, 60], 8.5, 0.38, 3);
+  // Secondary tightly curled eye inside the spiral head
+  drawTaperRibbon([138, 60], [122, 34], [86, 46], [102, 76], 5.5, 0.42, 2);
+  // Fine trailing silk tendril peeling outward
+  drawTaperRibbon([72, 184], [138, 152], [186, 114], [174, 72], 4.2, 0.28, 2);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;

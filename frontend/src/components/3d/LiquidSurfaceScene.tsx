@@ -5,10 +5,10 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import type { BeverageProduct } from '../../types/beverage';
 import {
   getBubbleSpriteTexture,
-  getGarnishSliceTexture,
   getSplashWingTexture,
   getVortexFoamTexture,
 } from './canTextures';
+import { FruitProp3D } from './FruitProps';
 import type { LiquidWaveSimulation } from './wavePhysics';
 
 export interface SplashEventState {
@@ -58,36 +58,40 @@ const ICE_FRAG = /* glsl */ `
     vec3 N = normalize(vNormal);
     vec3 V = normalize(vViewPos);
     float ndv = clamp(abs(dot(N, V)), 0.0, 1.0);
-    float fresnel = pow(1.0 - ndv, 2.3);
+    float fresnel = pow(1.0 - ndv, 2.05);
 
-    // Crisp dual key studio specular facets
-    vec3 L1 = normalize(vec3(0.55, 0.82, 0.65));
+    // Crisp dual key studio specular facets matching BigChill.mp4 crystal cubes
+    vec3 L1 = normalize(vec3(0.55, 0.85, 0.6));
     vec3 H1 = normalize(L1 + V);
-    float spec1 = pow(max(0.0, dot(N, H1)), 36.0);
+    float spec1 = pow(max(0.0, dot(N, H1)), 48.0);
 
-    vec3 L2 = normalize(vec3(-0.7, 0.35, 0.55));
+    vec3 L2 = normalize(vec3(-0.72, 0.4, 0.52));
     vec3 H2 = normalize(L2 + V);
-    float spec2 = pow(max(0.0, dot(N, H2)), 20.0);
+    float spec2 = pow(max(0.0, dot(N, H2)), 26.0);
 
-    // Subtle beveled corner glint & icy prismatic edge dispersion
-    float edgeMask = smoothstep(0.16, 0.28, max(abs(vLocalPos.x), max(abs(vLocalPos.y), abs(vLocalPos.z))));
+    // Diagonal internal glass caustic streak + sharp bevel highlight edge
+    float bevel = smoothstep(0.18, 0.27, max(abs(vLocalPos.x), max(abs(vLocalPos.y), abs(vLocalPos.z))));
+    float diag = exp(-pow(((vLocalPos.x + vLocalPos.y * 0.8) - 0.04) * 9.5, 2.0)) * 0.55;
+    float edgeLine = smoothstep(0.24, 0.275, abs(vLocalPos.x)) + smoothstep(0.24, 0.26, abs(vLocalPos.y));
+    edgeLine = clamp(edgeLine, 0.0, 1.0);
+
+    // Subtle icy prismatic rainbow rim dispersion like real glass ice cubes in studio light
     vec3 prism = vec3(
-      smoothstep(0.2, 0.9, fresnel + vLocalPos.x * 0.45),
-      smoothstep(0.15, 0.85, fresnel),
-      smoothstep(0.1, 0.8, fresnel - vLocalPos.y * 0.45)
+      smoothstep(0.25, 0.85, fresnel + vLocalPos.x * 0.55),
+      smoothstep(0.15, 0.80, fresnel),
+      smoothstep(0.10, 0.78, fresnel - vLocalPos.y * 0.55)
     );
 
-    // Clear crystalline core showing background & flavor color cleanly right through!
-    vec3 baseCol = mix(uTint * 0.85, vec3(0.97, 0.99, 1.0), 0.36);
-    // Crisp dark internal corner refraction contrast like real studio ice
-    float cornerDark = smoothstep(0.36, 0.0, ndv) * (0.34 - 0.16 * edgeMask);
+    // Dark refractive corner thickness for high contrast against bright cream backdrop
+    vec3 baseCol = mix(uTint * 0.62, vec3(0.92, 0.96, 1.0), 0.28);
+    float cornerDark = smoothstep(0.45, 0.0, ndv) * (0.46 - 0.14 * bevel);
     vec3 col = baseCol * (1.0 - cornerDark);
-    col = mix(col, mix(uCrest, vec3(1.0), 0.78), fresnel * 0.88);
-    col += prism * fresnel * 0.24;
-    col += vec3(1.0) * (spec1 * 1.45 + spec2 * 0.62);
+    col = mix(col, mix(uCrest, vec3(1.0), 0.85), fresnel * 0.88);
+    col += prism * fresnel * 0.32;
+    col += vec3(1.0) * (spec1 * 1.65 + spec2 * 0.72 + diag * 0.36 + edgeLine * 0.42);
 
-    // Transparent glassy center, bright sparkling crystal rims
-    float alpha = clamp(0.18 + fresnel * 0.76 + spec1 * 0.68 + spec2 * 0.34, 0.0, 0.96);
+    // Clear glassy interior, razor-sharp shimmering white & dark refractive bevel rims
+    float alpha = clamp(0.22 + fresnel * 0.78 + spec1 * 0.72 + spec2 * 0.36 + edgeLine * 0.32 + diag * 0.22, 0.0, 0.98);
     gl_FragColor = vec4(col, alpha);
   }
 `;
@@ -141,50 +145,46 @@ const FRONT_WAVE_FRAG = /* glsl */ `
 
   void main() {
     float y = vUv.y;
-    // Rich juicy translucent liquid body — deeper saturated tone matching studio beverage shot
-    float depth = pow(1.0 - y, 0.96);
-    vec3 col = mix(uColorTop, uColorDeep, depth * 0.92);
+    // Ultra-rich juicy beverage gradient: luminous flavor top -> deep velvet abyssal floor
+    float depth = pow(1.0 - y, 0.88);
+    vec3 deepAbyss = uColorDeep * 0.66;
+    vec3 col = mix(uColorTop, deepAbyss, depth);
 
-    // Volumetric slanted sunbeam / god-ray shafts sweeping softly across liquid body
+    // Subtle volumetric slanted caustic light shafts swaying inside liquid
     float beamX = vUv.x + (1.0 - y) * 0.22;
     float shaft1 = exp(-pow((beamX - (0.28 + sin(uTime * 0.28) * 0.04)) * 9.0, 2.0));
     float shaft2 = exp(-pow((beamX - (0.56 + cos(uTime * 0.22) * 0.05)) * 7.5, 2.0));
     float shaft3 = exp(-pow((beamX - (0.82 + sin(uTime * 0.31) * 0.04)) * 10.5, 2.0));
-    float shafts = (shaft1 * 0.55 + shaft2 * 0.48 + shaft3 * 0.35) * (0.25 + 0.75 * y);
-    col += uColorCrest * shafts * 0.18;
+    float shafts = (shaft1 * 0.5 + shaft2 * 0.44 + shaft3 * 0.3) * (0.2 + 0.8 * y);
+    col += uColorCrest * shafts * 0.14;
 
     // Subtle animated submerged caustic ripples near upper waterline
-    float c1 = sin((vUv.x * 22.0 + y * 8.0) - uTime * 1.15) * 0.5 + 0.5;
-    float c2 = sin((vUv.x * 34.0 - y * 6.0) + uTime * 0.9) * 0.5 + 0.5;
-    float caustic = pow(c1 * c2, 4.0) * smoothstep(0.35, 0.97, y);
-    col += mix(uColorCrest, vec3(1.0), 0.4) * caustic * 0.28;
+    float c1 = sin((vUv.x * 24.0 + y * 9.0) - uTime * 1.15) * 0.5 + 0.5;
+    float c2 = sin((vUv.x * 38.0 - y * 6.5) + uTime * 0.9) * 0.5 + 0.5;
+    float caustic = pow(c1 * c2, 4.5) * smoothstep(0.45, 0.97, y);
+    col += mix(uColorCrest, vec3(1.0), 0.35) * caustic * 0.22;
 
-    // Butter-smooth antialiased double meniscus rim (zero top-edge pixel speckles!)
-    float strip = smoothstep(0.948, 0.972, y) * (1.0 - smoothstep(0.978, 0.992, y));
-    float glassLine = smoothstep(0.974, 0.985, y) * (1.0 - smoothstep(0.988, 0.997, y));
-    float topEdgeAA = 1.0 - smoothstep(0.992, 0.999, y);
+    // Razor-crisp THIN glass meniscus rim matching BigChill.mp4 (NO thick neon white bar!)
+    float thinRim = smoothstep(0.984, 0.990, y) * (1.0 - smoothstep(0.991, 0.996, y));
+    float glassDepth = smoothstep(0.968, 0.983, y) * (1.0 - smoothstep(0.983, 0.988, y));
+    float topEdgeAA = 1.0 - smoothstep(0.993, 0.999, y);
 
     // Foam intensifies naturally on steeper wave slopes & fresh splash impacts
-    float slopeFoam = smoothstep(0.28, 1.05, abs(vSlope));
-    float foamMask = clamp(vFoam * 0.75 + slopeFoam * 0.42 + uSplashBoost * 0.28, 0.0, 1.0);
-    float crestBand = smoothstep(0.925, 0.985, y);
+    float slopeFoam = smoothstep(0.32, 1.1, abs(vSlope));
+    float foamMask = clamp(vFoam * 0.72 + slopeFoam * 0.38 + uSplashBoost * 0.24, 0.0, 1.0);
 
-    col = mix(col, mix(uColorCrest, vec3(1.0), 0.52), strip * (0.36 + foamMask * 0.32));
-    col = mix(col, vec3(1.0), glassLine * (0.76 + foamMask * 0.22));
-    col = mix(col, uColorCrest * 1.14, crestBand * foamMask * 0.3);
+    // Thin dark-rich glass rim line right under the crisp white specular meniscus
+    col *= 1.0 - glassDepth * 0.16;
+    col = mix(col, mix(uColorCrest, vec3(1.0), 0.72), thinRim * (0.68 + foamMask * 0.3));
+    col = mix(col, uColorCrest * 1.1, smoothstep(0.96, 0.988, y) * foamMask * 0.24);
 
-    // Subtle darker refraction line right below meniscus lip for real glass tank thickness
-    float underLip = smoothstep(0.915, 0.948, y) * (1.0 - smoothstep(0.948, 0.972, y));
-    col *= 1.0 - underLip * 0.1;
+    // Delicate inner glow behind center submerged can silhouette
+    float centerGlow = exp(-pow((vUv.x - 0.5) * 4.4, 2.0)) * smoothstep(0.08, 0.85, y);
+    col += uColorCrest * centerGlow * 0.09;
 
-    // Luminous backlight glow behind center submerged can
-    float centerGlow = exp(-pow((vUv.x - 0.5) * 4.2, 2.0)) * smoothstep(0.06, 0.85, y);
-    col += uColorCrest * centerGlow * 0.12;
-
-    // Rich glossy alpha: reveals submerged can, garnishes & ice clearly while feeling deeply liquid
-    float alpha = mix(0.68, 0.96, depth);
-    alpha = max(alpha, strip * 0.86);
-    alpha = max(alpha, glassLine * 0.98);
+    // Rich glossy alpha: crisp dark-saturated juice showing submerged fruits & can label cleanly
+    float alpha = mix(0.66, 0.96, depth);
+    alpha = max(alpha, thinRim * 0.92);
     alpha *= topEdgeAA;
 
     gl_FragColor = vec4(col, alpha);
@@ -313,7 +313,7 @@ interface FloatingProp {
   rotZ: number;
   speed: number;
   phase: number;
-  kind: 'ice' | 'garnish' | 'mint-leaf';
+  kind: 'ice' | 'fruit-whole' | 'fruit-half' | 'leaf';
 }
 
 interface PropPhysicsState {
@@ -365,7 +365,6 @@ export function LiquidSurfaceScene({
   const bubbleTex = useMemo(() => getBubbleSpriteTexture(), []);
   const vortexTex = useMemo(() => getVortexFoamTexture(), []);
   const splashWingTex = useMemo(() => getSplashWingTexture(), []);
-  const garnishTex = useMemo(() => getGarnishSliceTexture(flavor), [flavor]);
 
   const frontUniforms = useMemo(
     () => ({
@@ -428,7 +427,6 @@ export function LiquidSurfaceScene({
       const y = pos.getY(i); // -0.775 -> +0.775
       const u = (x + 0.775) / 1.55;
       const v = (y + 0.775) / 1.55;
-      // Curve backward along cylindrical arc & flare outward dramatically at the top
       const bendZ = -Math.sin(u * Math.PI * 0.9) * 0.42 - v * 0.28;
       const flareX = x + Math.pow(v, 1.65) * 0.46;
       pos.setXYZ(i, flareX, y + 0.72, bendZ);
@@ -437,39 +435,33 @@ export function LiquidSurfaceScene({
     return geo;
   }, []);
 
-  const mintLeafGeo = useMemo(() => {
-    const s = new THREE.Shape();
-    s.moveTo(0, -0.35);
-    s.bezierCurveTo(0.28, -0.18, 0.30, 0.22, 0, 0.42);
-    s.bezierCurveTo(-0.30, 0.22, -0.28, -0.18, 0, -0.35);
-    const geo = new THREE.ExtrudeGeometry(s, {
-      depth: 0.025,
-      bevelEnabled: true,
-      bevelThickness: 0.012,
-      bevelSize: 0.012,
-      bevelSegments: 2,
-    });
-    geo.rotateX(0.3);
-    return geo;
-  }, []);
-
-  // Deterministic hero composition: crystal ice cubes + flavor botanicals framing left/right
+  // Rich studio composition matching BigChill.mp4: floating crystal ice + whole & halved 3D fruits + submerged tumbling fruits!
   const props = useMemo<FloatingProp[]>(() => {
     const list: FloatingProp[] = [
-      { id: 0, x: -3.25, yOffset: 0.06, z: 0.45, scale: 0.96, rotX: 0.45, rotY: 0.62, rotZ: 0.22, speed: 1.0, phase: 0.3, kind: 'ice' },
-      { id: 1, x: -1.72, yOffset: -0.02, z: 0.85, scale: 0.78, rotX: 0.52, rotY: 0.34, rotZ: -0.36, speed: 1.24, phase: 0.9, kind: 'ice' },
-      { id: 2, x: 2.28, yOffset: 0.02, z: 0.82, scale: 0.88, rotX: -0.34, rotY: 0.92, rotZ: -0.28, speed: 1.15, phase: 1.7, kind: 'ice' },
-      { id: 3, x: 4.05, yOffset: 0.12, z: -0.12, scale: 0.95, rotX: 0.28, rotY: -0.5, rotZ: 0.4, speed: 0.92, phase: 2.9, kind: 'ice' },
-      { id: 4, x: -2.62, yOffset: 0.12, z: 0.68, scale: 1.02, rotX: 0.68, rotY: 0.42, rotZ: 0.18, speed: 1.08, phase: 1.2, kind: 'garnish' },
-      { id: 5, x: -3.88, yOffset: 0.04, z: -0.05, scale: 0.88, rotX: 0.58, rotY: -0.35, rotZ: -0.22, speed: 0.95, phase: 3.1, kind: 'garnish' },
-      { id: 6, x: 1.74, yOffset: 0.16, z: 0.92, scale: 0.9, rotX: 0.65, rotY: -0.38, rotZ: 0.35, speed: 1.18, phase: 2.1, kind: 'garnish' },
-      { id: 7, x: 3.18, yOffset: 0.08, z: 0.48, scale: 1.04, rotX: 0.62, rotY: 0.35, rotZ: -0.18, speed: 1.05, phase: 0.6, kind: 'garnish' },
-      { id: 8, x: 2.86, yOffset: -1.12, z: 1.1, scale: 0.78, rotX: 0.95, rotY: 0.18, rotZ: 0.4, speed: 0.75, phase: 4.1, kind: 'garnish' },
+      // Sparkling beveled crystal ice cubes framing left & right
+      { id: 0, x: -3.28, yOffset: 0.08, z: 0.52, scale: 0.98, rotX: 0.48, rotY: 0.62, rotZ: 0.22, speed: 1.0, phase: 0.3, kind: 'ice' },
+      { id: 1, x: -1.68, yOffset: -0.02, z: 0.88, scale: 0.82, rotX: 0.52, rotY: 0.34, rotZ: -0.36, speed: 1.24, phase: 0.9, kind: 'ice' },
+      { id: 2, x: 2.22, yOffset: 0.04, z: 0.82, scale: 0.92, rotX: -0.34, rotY: 0.92, rotZ: -0.28, speed: 1.15, phase: 1.7, kind: 'ice' },
+      { id: 3, x: 3.92, yOffset: 0.14, z: -0.05, scale: 0.96, rotX: 0.28, rotY: -0.5, rotZ: 0.4, speed: 0.92, phase: 2.9, kind: 'ice' },
+
+      // Plump floating surface fruits (whole + juicy carved halves)
+      { id: 4, x: -2.56, yOffset: 0.14, z: 0.72, scale: 1.08, rotX: 0.22, rotY: 0.45, rotZ: 0.18, speed: 1.08, phase: 1.2, kind: 'fruit-whole' },
+      { id: 5, x: -3.92, yOffset: 0.08, z: 0.02, scale: 0.96, rotX: 0.62, rotY: -0.38, rotZ: -0.22, speed: 0.95, phase: 3.1, kind: 'fruit-half' },
+      { id: 6, x: 1.62, yOffset: 0.16, z: 0.95, scale: 0.94, rotX: 0.68, rotY: -0.4, rotZ: 0.32, speed: 1.18, phase: 2.1, kind: 'fruit-half' },
+      { id: 7, x: 3.08, yOffset: 0.12, z: 0.56, scale: 1.1, rotX: 0.18, rotY: -0.65, rotZ: -0.24, speed: 1.05, phase: 0.6, kind: 'fruit-whole' },
+      { id: 8, x: 4.35, yOffset: -0.04, z: 0.28, scale: 0.92, rotX: 0.54, rotY: 0.32, rotZ: -0.15, speed: 0.88, phase: 1.8, kind: 'fruit-half' },
+
+      // Deeper FULLY SUBMERGED tumbling fruits glowing through translucent liquid (just like BigChill.mp4!)
+      { id: 9, x: -2.28, yOffset: -1.18, z: 1.08, scale: 0.96, rotX: 0.75, rotY: 0.38, rotZ: 0.44, speed: 0.72, phase: 3.8, kind: 'fruit-whole' },
+      { id: 10, x: 2.68, yOffset: -1.28, z: 1.12, scale: 0.86, rotX: 0.95, rotY: -0.22, rotZ: 0.36, speed: 0.68, phase: 4.6, kind: 'fruit-half' },
+      { id: 11, x: -3.55, yOffset: -1.62, z: 1.02, scale: 0.78, rotX: 0.45, rotY: 0.72, rotZ: -0.32, speed: 0.62, phase: 5.2, kind: 'fruit-half' },
     ];
+    // Extra floating serrated spearmint leaf clusters for Glacier Mint!
     if (flavor.garnishType === 'mint-lime') {
       list.push(
-        { id: 9, x: -2.18, yOffset: 0.22, z: 0.88, scale: 1.18, rotX: 0.4, rotY: 0.7, rotZ: 0.45, speed: 1.2, phase: 0.5, kind: 'mint-leaf' },
-        { id: 10, x: 2.68, yOffset: 0.25, z: 0.78, scale: 1.12, rotX: -0.3, rotY: -0.6, rotZ: -0.5, speed: 1.1, phase: 2.4, kind: 'mint-leaf' }
+        { id: 12, x: -2.06, yOffset: 0.22, z: 0.92, scale: 0.92, rotX: 0.35, rotY: 0.6, rotZ: 0.42, speed: 1.2, phase: 0.5, kind: 'leaf' },
+        { id: 13, x: 2.58, yOffset: 0.24, z: 0.82, scale: 0.88, rotX: -0.28, rotY: -0.5, rotZ: -0.46, speed: 1.1, phase: 2.4, kind: 'leaf' },
+        { id: 14, x: -3.1, yOffset: -0.85, z: 1.14, scale: 0.78, rotX: 0.6, rotY: 0.25, rotZ: 0.55, speed: 0.8, phase: 3.6, kind: 'leaf' }
       );
     }
     return list;
@@ -586,15 +578,16 @@ export function LiquidSurfaceScene({
       const rise = Math.sin(Math.pow(p, 0.48) * Math.PI);
       const flare = 0.72 + p * 0.85;
       mesh.position.set(
-        sp.centerX + dir * (0.56 + p * 0.46),
-        -0.64 + waveSim.sampleHeight(sp.centerX + dir * 0.5) * 0.55,
+        sp.centerX + dir * (0.50 + p * 0.44),
+        -0.62 + waveSim.sampleHeight(sp.centerX + dir * 0.5) * 0.55,
         zShift
       );
-      mesh.scale.set(dir * widthMult * flare * sp.intensity, Math.max(0.05, rise * 1.72 * sp.intensity), 1);
-      mesh.rotation.set(-0.08 * dir, dir * 0.32, -dir * (0.1 + p * 0.4));
+      mesh.scale.set(dir * widthMult * flare * sp.intensity, Math.max(0.05, rise * 1.65 * sp.intensity), 1);
+      mesh.rotation.set(-0.08 * dir, dir * 0.32, -dir * (0.1 + p * 0.38));
       const mat = mesh.material as THREE.MeshPhysicalMaterial;
-      mat.opacity = Math.max(0, Math.sin(p * Math.PI) * 0.92);
-      mat.color.copy(frontUniforms.uColorTop.value).lerp(frontUniforms.uColorCrest.value, 0.42);
+      mat.opacity = Math.max(0, Math.sin(p * Math.PI) * 0.96);
+      // Rich saturated flavor liquid splash (matches BigChill.mp4 00:07.0, 00:09.0, 00:11.0, 00:13.5!)
+      mat.color.copy(frontUniforms.uColorTop.value).lerp(frontUniforms.uColorDeep.value, 0.25);
     };
 
     animateWing(wingLeftRef.current, -1, 0.45, 0.0, 1.08);
@@ -602,23 +595,24 @@ export function LiquidSurfaceScene({
     animateWing(wingBackRef.current, -1, -0.35, 0.04, 1.32);
 
     // 4. Compact misty underwater vortex foam curls hugging tightly to submerged can flanks!
-    const updateVortex = (mesh: THREE.Mesh | null, side: -1 | 1) => {
-      if (!mesh) return;
-      const breathe = 0.94 + Math.sin(t * 2.0 + side) * 0.06;
-      const burst = 1.0 + spEnv * 0.52;
-      const swayX = Math.sin(t * 1.2 + side * 0.8) * 0.035;
-      mesh.position.set(
-        side * (0.64 + spEnv * 0.24) + swayX,
-        -1.12 + Math.cos(t * 1.4) * 0.035,
-        1.52
-      );
-      mesh.scale.set(side * 0.82 * burst * breathe, 1.08 * burst * breathe, 1);
-      mesh.rotation.z = side * (-0.04 - spEnv * 0.12 + Math.sin(t * 1.4) * 0.04);
-      const mat = mesh.material as THREE.MeshBasicMaterial;
-      // Subtle organic curl at rest, booms vividly on plunge/dunk
-      mat.opacity = Math.min(0.84, 0.24 + spEnv * 0.6);
-      mat.color.copy(frontUniforms.uColorCrest.value).lerp(new THREE.Color('#FFFFFF'), 0.72);
-    };
+  // 1. Add delicate mirror glint highlight on top plane right behind floating fruits
+  const updateVortex = (mesh: THREE.Mesh | null, side: -1 | 1) => {
+    if (!mesh) return;
+    const breathe = 0.94 + Math.sin(t * 2.0 + side) * 0.06;
+    const burst = 1.0 + spEnv * 0.56;
+    const swayX = Math.sin(t * 1.2 + side * 0.8) * 0.035;
+    mesh.position.set(
+      side * (0.64 + spEnv * 0.24) + swayX,
+      -1.14 + Math.cos(t * 1.4) * 0.035,
+      1.52
+    );
+    mesh.scale.set(side * 0.88 * burst * breathe, 1.18 * burst * breathe, 1);
+    mesh.rotation.z = side * (-0.06 - spEnv * 0.14 + Math.sin(t * 1.4) * 0.04);
+    const mat = mesh.material as THREE.MeshBasicMaterial;
+    // Silky calligraphic curl — delicate ethereal swirl at rest, vivid spiral on plunge!
+    mat.opacity = Math.min(0.92, 0.26 + spEnv * 0.62);
+    mat.color.copy(frontUniforms.uColorCrest.value).lerp(new THREE.Color('#FFFFFF'), 0.78);
+  };
     updateVortex(vortexLeftRef.current, -1);
     updateVortex(vortexRightRef.current, 1);
 
@@ -926,37 +920,14 @@ export function LiquidSurfaceScene({
               />
             </mesh>
           )}
-          {prop.kind === 'garnish' && (
-            <group>
-              <mesh>
-                <cylinderGeometry args={[0.42, 0.42, 0.11, 32]} />
-                <meshStandardMaterial
-                  color={
-                    flavor.garnishType === 'citrus-yuzu'
-                      ? '#F59E0B'
-                      : flavor.garnishType === 'blood-orange'
-                        ? '#9F1239'
-                        : flavor.garnishType === 'mint-lime'
-                          ? '#0F766E'
-                          : '#3B0764'
-                  }
-                  roughness={0.42}
-                />
-              </mesh>
-              <mesh position={[0, 0.056, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-                <circleGeometry args={[0.415, 32]} />
-                <meshStandardMaterial map={garnishTex} roughness={0.3} />
-              </mesh>
-              <mesh position={[0, -0.056, 0]} rotation={[Math.PI / 2, 0, 0]}>
-                <circleGeometry args={[0.415, 32]} />
-                <meshStandardMaterial map={garnishTex} roughness={0.3} />
-              </mesh>
-            </group>
+          {prop.kind === 'fruit-whole' && (
+            <FruitProp3D flavor={flavor} variant="whole" />
           )}
-          {prop.kind === 'mint-leaf' && (
-            <mesh geometry={mintLeafGeo}>
-              <meshStandardMaterial color="#0D9488" roughness={0.38} metalness={0.05} />
-            </mesh>
+          {prop.kind === 'fruit-half' && (
+            <FruitProp3D flavor={flavor} variant="half" />
+          )}
+          {prop.kind === 'leaf' && (
+            <FruitProp3D flavor={flavor} variant="leaf" />
           )}
         </group>
       ))}
@@ -971,18 +942,18 @@ export function LiquidSurfaceScene({
         />
       </instancedMesh>
 
-      {/* Velocity-stretched ballistic teardrop spray burst particles */}
+      {/* Velocity-stretched saturated glossy teardrop spray burst particles */}
       <instancedMesh ref={splashDropsRef} args={[undefined, undefined, splashDrops.length]}>
         <sphereGeometry args={[1, 10, 10]} />
         <meshPhysicalMaterial
-          color={flavor.palette.liquidTop}
-          emissive={flavor.palette.liquidCrest}
-          emissiveIntensity={0.22}
+          color={flavor.palette.liquidDeep}
+          emissive={flavor.palette.liquidTop}
+          emissiveIntensity={0.28}
           transparent
-          opacity={0.9}
-          roughness={0.05}
+          opacity={0.96}
+          roughness={0.06}
           clearcoat={1}
-          envMapIntensity={1.9}
+          envMapIntensity={1.6}
         />
       </instancedMesh>
 

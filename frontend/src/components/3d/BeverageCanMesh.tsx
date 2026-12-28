@@ -150,7 +150,7 @@ export function BeverageCanMesh({
         wetBandRef.current.scale.set(1, 0.35 + wet * 0.68, 1);
         wetBandRef.current.position.y = -0.35 + (wet - 0.5) * 1.15;
         const mat = wetBandRef.current.material as THREE.MeshPhysicalMaterial;
-        mat.opacity = Math.min(0.68, wet * 0.72);
+        mat.opacity = Math.min(0.84, wet * 0.88);
         mat.color.set(flavor.palette.liquidTop);
       }
     }
